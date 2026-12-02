@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Für dich ❤️</title>
+<title>Für dich baby❤️</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -30,6 +30,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
 #intro{transition:opacity .6s}
 .hint{margin-top:28px;font-size:15px;color:var(--soft);animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
+.sound{margin:6px 0 0;font-size:14px;color:var(--gold);opacity:.8}
 
 /* Umschlag */
 .env{position:relative;display:block;margin:0 auto;width:min(82vw,340px);aspect-ratio:3/2;border:0;padding:0;background:none;cursor:pointer;perspective:900px;animation:float 3.4s ease-in-out infinite}
@@ -81,9 +82,9 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
 
 <main class="stage" id="stage">
   <div id="intro">
-    <p class="day">Türchen 15 ✦</p>
-    <h1>Für dich, mein Schatz</h1>
-    <button class="env" id="env" aria-label="Brief öffnen">
+    <p class="day">15 Türli✦</p>
+    <h1>Für dich min Schatzi pups</h1>
+    <button class="env" id="env" aria-label="Brief öffne">
       <span class="back"></span>
       <span class="flap"></span>
       <span class="front"></span>
@@ -97,26 +98,64 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
       </svg>
       <span class="seal"><svg viewBox="0 0 24 24" fill="#8a1424"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.9 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.8 0 5.8 4.1 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></span>
     </button>
-    <p class="hint" id="hint">Tipp auf den Brief</p>
+    <p class="hint" id="hint">Uf de Brief tippeee</p>
+    <p class="sound">🔊 Ton a</p>
   </div>
   <div id="pols"></div>
   <p class="count" id="count"></p>
-  <div class="msg" id="msgwrap" hidden><p id="msg" aria-live="polite" style="margin:0"></p><button class="again" id="again">Nochmals ansehen ↻</button></div>
+  <div class="msg" id="msgwrap" hidden><p id="msg" aria-live="polite" style="margin:0"></p><button class="again" id="again">Nomal luege will es so coolio isch ↻</button></div>
 </main>
 
 <script>
 {
   // ================= HIER ANPASSEN =================
   // Bis zu 5 Fotos. Leere Einträge ("") werden übersprungen.
+  // src = Foto, cap = Bildunterschrift, voice = Sprachaufnahme zu diesem Schritt
   const PHOTOS = [
-    { src: "", cap: "Du & ich" },
-    { src: "", cap: "Mein Lieblingsmoment" },
-    { src: "", cap: "Immer wieder du" },
-    { src: "", cap: "Mein Zuhause bist du" },
-    { src: "", cap: "Unser Winter ❄️" }
+    { src: "", cap: "Du & ich",             voice: "sprache1.mp3" },
+    { src: "", cap: "Min Lieblingsmoment", voice: "sprache2.mp3" },
+    { src: "", cap: "Immer wieder du",      voice: "sprache3.mp3" },
+    { src: "", cap: "Du bisch mis dehei", voice: "sprache4.mp3" },
+    { src: "", cap: "Üsi zweite Winter zeme",      voice: "sprache5.mp3" }
   ];
-  const FINAL_TEXT = "Frohe Weihnachten, mein Schatz. Ich bin so froh, dass es dich gibt ❤️";
+  const FINAL_TEXT  = "Frohi Wiehnachte, mini Prinzessin. Ich bi fest froh dass du min pups bisch❤️❤️";
+  const FINAL_VOICE = "sprache6.mp3";   // Sprachaufnahme beim Schlussbild
+  const MUSIC       = "musik.mp3";      // Hintergrundmusik (läuft in Schleife)
+  const MUSIC_VOL   = 0.25;             // Lautstärke Musik (0 bis 1)
+  const MUSIC_DUCK  = 0.07;             // Lautstärke Musik, während du sprichst
+  // Fehlende Dateien werden einfach übersprungen.
   // =================================================
+
+  // ---- Audio ----
+  const music = new Audio(); music.loop = true; music.preload = 'auto';
+  const voice = new Audio(); voice.preload = 'auto';
+  let ac = null, gain = null;
+  function startAudio(){
+    if (MUSIC){
+      music.src = MUSIC;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ac = new AC();
+        gain = ac.createGain(); gain.gain.value = MUSIC_VOL;
+        ac.createMediaElementSource(music).connect(gain).connect(ac.destination);
+        if (ac.state === 'suspended') ac.resume();
+      } catch(e){ gain = null; music.volume = MUSIC_VOL; }
+      music.play().catch(() => {});
+    }
+  }
+  function duck(v){
+    if (gain && ac){ gain.gain.cancelScheduledValues(ac.currentTime); gain.gain.setTargetAtTime(v, ac.currentTime, 0.25); }
+    else { try { music.volume = v; } catch(e){} }
+  }
+  function playVoice(src){
+    voice.pause();
+    if (!src){ duck(MUSIC_VOL); return; }
+    voice.src = src;
+    duck(MUSIC_DUCK);
+    voice.play().catch(() => duck(MUSIC_VOL));
+  }
+  voice.addEventListener('ended', () => duck(MUSIC_VOL));
+  voice.addEventListener('error', () => duck(MUSIC_VOL));
 
   const $ = id => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -134,7 +173,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   ];
   const grads = [['#f7c6cf','#d9667c'],['#a3162c','#5a0a17'],['#1b4436','#0b2219'],['#e9c46a','#b8862f'],['#8fb3d9','#3d5f8a']];
 
-  const list = PHOTOS.slice(0,5).map((p,i) => ({ src: p.src || ph(grads[i][0], grads[i][1], icons[i]), cap: p.cap || "" }));
+  const list = PHOTOS.slice(0,5).map((p,i) => ({ src: p.src || ph(grads[i][0], grads[i][1], icons[i]), cap: p.cap || "", voice: p.voice || "" }));
   const n = list.length;
 
   // Lichterkette
@@ -208,6 +247,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
 
   function fan(){
     $('count').classList.remove('on');
+    playVoice(FINAL_VOICE);
     const vw = innerWidth, vh = innerHeight;
     const spread = Math.min(vw*0.30, 230);
     const fs = vw < 600 ? 0.48 : 0.6;
@@ -240,6 +280,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
     if (cur < n-1){
       pols[cur].classList.remove('in'); pols[cur].classList.add('away');
       burst(6, pols[cur]);
+      playVoice(list[cur+1].voice);
       setTimeout(() => { show(cur+1); busy = false; }, reduce ? 0 : 450);
     } else {
       fan();
@@ -249,6 +290,8 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   let opened = false;
   $('env').addEventListener('click', () => {
     if (opened) return; opened = true;
+    startAudio();
+    playVoice(list[0].voice);
     $('hint').style.visibility = 'hidden';
     $('env').classList.add('open');
     burst(40, $('env'));
