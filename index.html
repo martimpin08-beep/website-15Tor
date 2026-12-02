@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Für dich ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: zärtlich, warm, weihnachtlich – ein Geschenk für eine einzige Person
+IDEA: ein versiegelter Weihnachtsbrief im Adventskalender, Türchen 15, voller Polaroids
+PICTURE: roter Umschlag mit Goldsiegel und Stechpalme unter Lichterkette und Schnee; danach ein Stapel Polaroids zum Durchtippen
+COLOUR and TYPE: Nacht-Tannengrün, Weinrot, Gold, Papierweiss; Caveat (Handschrift) + DM Sans
+LAYOUT: ein Bildschirm, alles zentriert; Brief → Fotos einzeln → Fächer mit Liebesbotschaft
+*/
+:root{color-scheme:dark;--bg:#0f2a22;--bg2:#06140f;--red:#a3162c;--red2:#6e0c1c;--paper:#fbf6ee;--paper2:#efe4d2;--ink:#3a1018;--gold:#e9c46a;--soft:#f6d9dd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;height:100dvh}
+body{margin:0;background:radial-gradient(130% 90% at 50% 0%,#1b4436 0%,var(--bg) 40%,var(--bg2) 100%);color:var(--paper);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.lights{position:fixed;top:0;left:0;right:0;height:60px;z-index:2;pointer-events:none}
+.lights svg{width:100%;height:100%}
+.bulb{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+.stage{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 16px 24px;text-align:center}
+.day{font-family:Caveat,cursive;font-size:23px;color:var(--gold);margin:0 0 4px}
+h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);line-height:1.05;margin:0 0 30px;text-wrap:balance;text-shadow:0 2px 18px rgba(233,196,106,.25)}
+#intro{transition:opacity .6s}
+.hint{margin-top:28px;font-size:15px;color:var(--soft);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* Umschlag */
+.env{position:relative;display:block;margin:0 auto;width:min(82vw,340px);aspect-ratio:3/2;border:0;padding:0;background:none;cursor:pointer;perspective:900px;animation:float 3.4s ease-in-out infinite}
+.env:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:8px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.back,.front,.flap{position:absolute;inset:0;border-radius:8px}
+.back{background:var(--red2);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.front{background:linear-gradient(160deg,#c0213a 0%,var(--red) 55%,#850f23 100%);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);z-index:3}
+.front::after{content:"";position:absolute;inset:8px;border:1px dashed rgba(233,196,106,.45);border-radius:5px}
+.flap{height:58%;background:linear-gradient(180deg,#d22a44,#9b1328);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s cubic-bezier(.6,.1,.3,1);z-index:4}
+.seal{position:absolute;left:50%;top:52%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6dc93,#c99a3a 70%,#9b7424);box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 -3px 6px rgba(0,0,0,.25);z-index:6;display:grid;place-items:center;transition:opacity .3s,transform .3s}
+.seal svg{width:30px;height:30px}
+.holly{position:absolute;left:50%;top:52%;width:120px;height:60px;margin:-62px 0 0 -14px;z-index:5;transition:opacity .3s}
+.env.open{animation:none}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal,.env.open .holly{opacity:0;transform:scale(.6)}
+.env.gone{transition:transform .8s ease,opacity .8s ease;transform:translateY(60vh) scale(.9);opacity:0}
+
+/* Polaroids */
+.pol{position:absolute;left:50%;top:46%;width:min(72vw,300px);background:var(--paper);padding:13px 13px 0;border-radius:4px;box-shadow:0 26px 55px rgba(0,0,0,.5);color:var(--ink);opacity:0;pointer-events:none;cursor:pointer;
+  transform:translate(-50%,-40%) rotate(var(--r)) scale(.7);
+  transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s;z-index:5}
+.pol::before{content:"";position:absolute;left:50%;top:-12px;width:78px;height:24px;margin-left:-39px;background:rgba(233,196,106,.55);transform:rotate(-3deg);border-radius:2px}
+.pol.in{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}
+.pol.away{opacity:0;pointer-events:none;transform:translate(calc(-50% + var(--ax)),-55%) rotate(var(--ar)) scale(.85)}
+.pol.fan{opacity:1;pointer-events:none;transition-duration:1.2s;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) rotate(var(--fr)) scale(var(--fs))}
+.photo{aspect-ratio:1/1;overflow:hidden;background:#f0d6da;border-radius:2px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(14px) brightness(1.3);transform:scale(1.08);transition:filter 2s ease,transform 2s ease}
+.pol.in .photo img,.pol.fan .photo img{filter:none;transform:none}
+.cap{font-family:Caveat,cursive;font-size:25px;line-height:1.1;padding:10px 4px 14px;min-height:52px}
+.count{position:absolute;left:0;right:0;bottom:max(5vh,22px);font-size:15px;color:var(--soft);opacity:0;transition:opacity .5s;z-index:7}
+.count.on{opacity:1}
+
+/* Finale */
+.msg{position:absolute;left:50%;bottom:max(7vh,30px);width:min(90vw,480px);transform:translateX(-50%);font-family:Caveat,cursive;font-size:clamp(28px,7vw,38px);line-height:1.15;color:var(--paper);z-index:8;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.msg .c{display:inline-block;width:2px;height:.9em;background:var(--gold);vertical-align:-.1em;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.again{margin-top:14px;font:500 15px "DM Sans",sans-serif;color:var(--gold);background:none;border:1px solid rgba(233,196,106,.5);border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer;opacity:0;transition:opacity .8s}
+.again.on{opacity:1}
+
+.h{position:fixed;pointer-events:none;z-index:9}
+@keyframes up{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),-110vh) rotate(var(--r)) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="lights" id="lights"></div>
+
+<main class="stage" id="stage">
+  <div id="intro">
+    <p class="day">Türchen 15 ✦</p>
+    <h1>Für dich, mein Schatz</h1>
+    <button class="env" id="env" aria-label="Brief öffnen">
+      <span class="back"></span>
+      <span class="flap"></span>
+      <span class="front"></span>
+      <svg class="holly" viewBox="0 0 120 60" aria-hidden="true">
+        <path d="M14 34c8-14 22-20 36-16-6 4-6 10-2 14-10-2-18 2-22 10-2-6-6-8-12-8z" fill="#2f7a4f"/>
+        <path d="M14 34c10-6 22-10 34-14" stroke="#1d5135" stroke-width="1.5" fill="none"/>
+        <path d="M60 10c14 2 26 12 30 26-6-4-12-2-14 4-4-10-12-14-20-12 4-6 6-12 4-18z" fill="#3a8c5c"/>
+        <path d="M60 10c10 8 18 16 26 24" stroke="#1d5135" stroke-width="1.5" fill="none"/>
+        <circle cx="50" cy="30" r="6" fill="#d7263d"/><circle cx="58" cy="36" r="6" fill="#c11d33"/><circle cx="46" cy="38" r="5.5" fill="#e0394f"/>
+        <circle cx="48" cy="28" r="1.6" fill="#fff" opacity=".7"/><circle cx="56" cy="34" r="1.6" fill="#fff" opacity=".7"/>
+      </svg>
+      <span class="seal"><svg viewBox="0 0 24 24" fill="#8a1424"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.9 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.8 0 5.8 4.1 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></span>
+    </button>
+    <p class="hint" id="hint">Tipp auf den Brief</p>
+  </div>
+  <div id="pols"></div>
+  <p class="count" id="count"></p>
+  <div class="msg" id="msgwrap" hidden><p id="msg" aria-live="polite" style="margin:0"></p><button class="again" id="again">Nochmals ansehen ↻</button></div>
+</main>
+
+<script>
+{
+  // ================= HIER ANPASSEN =================
+  // Bis zu 5 Fotos. Leere Einträge ("") werden übersprungen.
+  const PHOTOS = [
+    { src: "", cap: "Du & ich" },
+    { src: "", cap: "Mein Lieblingsmoment" },
+    { src: "", cap: "Immer wieder du" },
+    { src: "", cap: "Mein Zuhause bist du" },
+    { src: "", cap: "Unser Winter ❄️" }
+  ];
+  const FINAL_TEXT = "Frohe Weihnachten, mein Schatz. Ich bin so froh, dass es dich gibt ❤️";
+  // =================================================
+
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HEART = 'M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.9 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.8 0 5.8 4.1 4.3 7.3C19.5 16.4 12 21 12 21z';
+
+  // Platzhalter-Bilder (bis echte Fotos drin sind)
+  const ph = (a,b,icon) => "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/>' + icon + '</svg>');
+  const icons = [
+    '<path transform="translate(80 70) scale(10)" d="'+HEART+'" fill="#fff" opacity=".85"/>',
+    '<polygon points="200,70 228,160 322,160 246,214 274,304 200,250 126,304 154,214 78,160 172,160" fill="#f6dc93"/>',
+    '<polygon points="200,60 290,200 250,200 320,310 80,310 150,200 110,200" fill="#2f7a4f"/><rect x="185" y="310" width="30" height="40" fill="#7a4a2a"/><circle cx="200" cy="60" r="14" fill="#f6dc93"/>',
+    '<circle cx="200" cy="200" r="110" fill="none" stroke="#fff" stroke-width="10" opacity=".8"/><path transform="translate(116 120) scale(7)" d="'+HEART+'" fill="#fff" opacity=".9"/>',
+    '<g stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".9"><path d="M200 80v240M96 140l208 120M96 260l208-120"/></g>'
+  ];
+  const grads = [['#f7c6cf','#d9667c'],['#a3162c','#5a0a17'],['#1b4436','#0b2219'],['#e9c46a','#b8862f'],['#8fb3d9','#3d5f8a']];
+
+  const list = PHOTOS.slice(0,5).map((p,i) => ({ src: p.src || ph(grads[i][0], grads[i][1], icons[i]), cap: p.cap || "" }));
+  const n = list.length;
+
+  // Lichterkette
+  {
+    const cols = ['#ff4d5e','#ffd166','#5ee38a','#6ec1ff','#ff9f43'];
+    let s = '<svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 8 Q 62 40 125 8 T 250 8 T 375 8 T 500 8 T 625 8 T 750 8 T 875 8 T 1000 8" stroke="#24382f" stroke-width="2" fill="none"/>';
+    for (let i=0;i<16;i++){
+      const x = 31 + i*62.5, y = (i%2===0) ? 30 : 30;
+      const c = cols[i%cols.length];
+      s += '<g class="bulb" style="animation-delay:'+(i*0.37%2.4).toFixed(2)+'s"><circle cx="'+x+'" cy="'+(y+2)+'" r="14" fill="'+c+'" opacity=".25"/><ellipse cx="'+x+'" cy="'+(y+2)+'" rx="5" ry="7" fill="'+c+'"/></g>';
+    }
+    $('lights').innerHTML = s + '</svg>';
+  }
+
+  // Schnee
+  const cv = $('snow'), cx = cv.getContext('2d');
+  let W, H, flakes = [];
+  const size = () => { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0); };
+  size(); addEventListener('resize', size);
+  for (let i=0;i<(reduce?0:90);i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,s:.3+Math.random()*.9,w:Math.random()*6});
+  const snow = () => {
+    cx.clearRect(0,0,W,H); cx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes){ f.y += f.s; f.w += .01; f.x += Math.sin(f.w)*.4; if (f.y > H+5){ f.y = -5; f.x = Math.random()*W; } cx.beginPath(); cx.arc(f.x,f.y,f.r,0,7); cx.fill(); }
+    requestAnimationFrame(snow);
+  };
+  if (!reduce) snow();
+
+  // Herzen
+  const colors = ['#ff5c7a','#ffd1dc','#e9c46a','#ffffff','#d7263d'];
+  function burst(k, el){
+    if (reduce) return;
+    const r = (el || document.body).getBoundingClientRect();
+    const mx = r.left + r.width/2, my = r.top + r.height/2;
+    for (let i=0;i<k;i++){
+      const d = document.createElement('div'), s = 14 + Math.random()*22;
+      d.className = 'h'; d.style.width = d.style.height = s+'px';
+      d.style.left = (mx - s/2 + (Math.random()-.5)*Math.min(r.width,340)) + 'px';
+      d.style.top = (my - s/2 + (Math.random()-.5)*40) + 'px';
+      d.style.setProperty('--dx', ((Math.random()-.5)*260)+'px');
+      d.style.setProperty('--r', ((Math.random()-.5)*120)+'deg');
+      d.style.animation = 'up '+(2.6+Math.random()*2)+'s cubic-bezier(.2,.6,.3,1) '+(Math.random()*.8)+'s forwards';
+      d.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="'+colors[i%colors.length]+'" d="'+HEART+'"/></svg>';
+      document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+    }
+  }
+
+  // Polaroids bauen
+  const wrap = $('pols');
+  list.forEach((p,i) => {
+    const f = document.createElement('figure');
+    f.className = 'pol';
+    f.style.zIndex = 20 - i;
+    f.style.setProperty('--r', ((i%2 ? 1 : -1) * (1.5 + Math.random()*2.5)).toFixed(1)+'deg');
+    f.style.setProperty('--ax', (i%2 ? '-120vw' : '120vw'));
+    f.style.setProperty('--ar', (i%2 ? '-25deg' : '25deg'));
+    const img = document.createElement('img'); img.src = p.src; img.alt = 'Foto ' + (i+1);
+    const ph = document.createElement('div'); ph.className = 'photo'; ph.appendChild(img);
+    const cap = document.createElement('figcaption'); cap.className = 'cap'; cap.textContent = p.cap;
+    f.append(ph, cap); f.style.margin = '0';
+    wrap.appendChild(f);
+  });
+  const pols = [...wrap.children];
+  let cur = -1, busy = false;
+
+  function show(i){
+    cur = i;
+    pols[i].classList.add('in');
+    $('count').textContent = (i+1) + ' / ' + n + (i < n-1 ? ' · Tipp aufs Foto' : ' · Tipp nochmals');
+    $('count').classList.add('on');
+  }
+
+  function fan(){
+    $('count').classList.remove('on');
+    const vw = innerWidth, vh = innerHeight;
+    const spread = Math.min(vw*0.30, 230);
+    const fs = vw < 600 ? 0.48 : 0.6;
+    pols.forEach((p,i) => {
+      const k = n === 1 ? 0 : (i/(n-1))*2 - 1;
+      p.style.setProperty('--fx', (k*spread).toFixed(0)+'px');
+      p.style.setProperty('--fy', (-vh*0.12 + Math.abs(k)*28).toFixed(0)+'px');
+      p.style.setProperty('--fr', (k*14).toFixed(1)+'deg');
+      p.style.setProperty('--fs', fs);
+      p.style.zIndex = 10 + i;
+      p.classList.remove('away','in');
+      setTimeout(() => p.classList.add('fan'), reduce ? 0 : i*160);
+    });
+    setTimeout(() => { $('msgwrap').hidden = false; type(FINAL_TEXT); burst(30, $('stage')); }, reduce ? 0 : 1400);
+  }
+
+  function type(text){
+    const ch = Array.from(text), m = $('msg'); let i = 0;
+    const tick = () => {
+      i++; m.textContent = ch.slice(0,i).join(''); m.insertAdjacentHTML('beforeend','<span class="c"></span>');
+      if (i < ch.length) setTimeout(tick, reduce ? 0 : 65 + Math.random()*55);
+      else $('again').classList.add('on');
+    };
+    tick();
+  }
+
+  wrap.addEventListener('click', e => {
+    if (busy || cur < 0 || !e.target.closest('.pol.in')) return;
+    busy = true;
+    if (cur < n-1){
+      pols[cur].classList.remove('in'); pols[cur].classList.add('away');
+      burst(6, pols[cur]);
+      setTimeout(() => { show(cur+1); busy = false; }, reduce ? 0 : 450);
+    } else {
+      fan();
+    }
+  });
+
+  let opened = false;
+  $('env').addEventListener('click', () => {
+    if (opened) return; opened = true;
+    $('hint').style.visibility = 'hidden';
+    $('env').classList.add('open');
+    burst(40, $('env'));
+    setTimeout(() => {
+      $('env').classList.add('gone');
+      $('intro').style.opacity = '0';
+      setTimeout(() => { $('intro').style.display = 'none'; }, 700);
+      show(0);
+    }, reduce ? 0 : 900);
+  });
+
+  $('again').addEventListener('click', () => location.reload());
+}
+</script>
+</body>
+</html>
