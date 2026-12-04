@@ -132,23 +132,31 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   const MUSIC_VOL  = Math.pow(10, MUSIC_DB/20);
   const MUSIC_DUCK = Math.pow(10, DUCK_DB/20);
   let ac = null, gain = null;
+  // Musik starten (normales Audio-Element, funktioniert überall)
   function startAudio(){
     if (!MUSIC) return;
-    if (!music.src){
-      music.src = MUSIC;
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        ac = new AC();
-        gain = ac.createGain(); gain.gain.value = MUSIC_VOL;
-        ac.createMediaElementSource(music).connect(gain).connect(ac.destination);
-      } catch(e){ gain = null; ac = null; try { music.volume = MUSIC_VOL; } catch(_){} }
-    }
-    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    if (!music.getAttribute('src')){ music.src = MUSIC; try { music.volume = MUSIC_VOL; } catch(_){} }
     if (music.paused) music.play().catch(() => {});
   }
-  // Musik sofort starten; blockiert der Browser das, startet sie bei der ersten Berührung
+  // Feinere Lautstärke (auch auf iPhone) – nur bei echter Berührung und nicht bei lokal geöffneter Datei
+  function initGain(){
+    if (ac || !MUSIC || location.protocol === 'file:') return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ac = new AC();
+      gain = ac.createGain(); gain.gain.value = voice.paused ? MUSIC_VOL : MUSIC_DUCK;
+      ac.createMediaElementSource(music).connect(gain).connect(ac.destination);
+      music.volume = 1;
+    } catch(e){ ac = null; gain = null; }
+  }
+  function onGesture(){
+    startAudio();
+    initGain();
+    if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+  }
+  // Sofort versuchen; blockiert der Browser das, startet die Musik bei der ersten Berührung
   startAudio();
-  ['pointerdown','touchstart','click','keydown'].forEach(ev => addEventListener(ev, startAudio, { passive: true }));
+  ['click','touchend','keydown'].forEach(ev => addEventListener(ev, onGesture, { passive: true }));
   function duck(v){
     if (gain && ac){ gain.gain.cancelScheduledValues(ac.currentTime); gain.gain.setTargetAtTime(v, ac.currentTime, 0.25); }
     else { try { music.volume = v; } catch(e){} }
