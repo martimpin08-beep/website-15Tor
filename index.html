@@ -112,15 +112,15 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   // Bis zu 5 Fotos. Leere Einträge ("") werden übersprungen.
   // src = Foto, cap = Bildunterschrift, voice = Sprachaufnahme zu diesem Schritt
   const PHOTOS = [
-    { src: "", cap: "Du & ich",             voice: "sprache1.mp3" },
-    { src: "", cap: "Min Lieblingsmoment", voice: "sprache2.mp3" },
-    { src: "", cap: "Immer wieder du",      voice: "sprache3.mp3" },
-    { src: "", cap: "Du bisch mis dehei", voice: "sprache4.mp3" },
-    { src: "", cap: "Üsi zweite Winter zeme",      voice: "sprache5.mp3" }
+    { src: "foto/foto1.jpg", cap: "Du & ich",             voice: "audio/audio1.mp3" },
+    { src: "foto/foto2.jpg", cap: "Min Lieblingsmoment", voice: "audio/audio2.mp3" },
+    { src: "foto/foto3.jpg", cap: "Immer wieder du",      voice: "audio/audio3.mp3" },
+    { src: "foto/foto4.jpg", cap: "Du bisch mis dehei", voice: "audio/audio4.mp3" },
+    { src: "foto/foto5.jpg", cap: "Üsi zweite Winter zeme",      voice: "audio/audio5.mp3" }
   ];
   const FINAL_TEXT  = "Frohi Wiehnachte, mini Prinzessin. Ich bi fest froh dass du min pups bisch❤️❤️";
-  const FINAL_VOICE = "sprache6.mp3";   // Sprachaufnahme beim Schlussbild
-  const MUSIC       = "musik.mp3";      // Hintergrundmusik (läuft in Schleife)
+  const FINAL_VOICE = "audio/audio6.mp3";   // Sprachaufnahme beim Schlussbild
+  const MUSIC       = "audio/lobby-music.mp3";      // Hintergrundmusik (läuft in Schleife)
   const MUSIC_VOL   = 0.25;             // Lautstärke Musik (0 bis 1)
   const MUSIC_DUCK  = 0.07;             // Lautstärke Musik, während du sprichst
   // Fehlende Dateien werden einfach übersprungen.
@@ -173,7 +173,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   ];
   const grads = [['#f7c6cf','#d9667c'],['#a3162c','#5a0a17'],['#1b4436','#0b2219'],['#e9c46a','#b8862f'],['#8fb3d9','#3d5f8a']];
 
-  const list = PHOTOS.slice(0,5).map((p,i) => ({ src: p.src || ph(grads[i][0], grads[i][1], icons[i]), cap: p.cap || "", voice: p.voice || "" }));
+  const list = PHOTOS.slice(0,5).map((p,i) => ({ src: p.src, fb: ph(grads[i][0], grads[i][1], icons[i]), cap: p.cap || "", voice: p.voice || "" }));
   const n = list.length;
 
   // Lichterkette
@@ -229,7 +229,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
     f.style.setProperty('--r', ((i%2 ? 1 : -1) * (1.5 + Math.random()*2.5)).toFixed(1)+'deg');
     f.style.setProperty('--ax', (i%2 ? '-120vw' : '120vw'));
     f.style.setProperty('--ar', (i%2 ? '-25deg' : '25deg'));
-    const img = document.createElement('img'); img.src = p.src; img.alt = 'Foto ' + (i+1);
+    const img = document.createElement('img'); img.onerror = () => { img.onerror = null; img.src = p.fb; }; img.src = p.src || p.fb; img.alt = 'Foto ' + (i+1);
     const ph = document.createElement('div'); ph.className = 'photo'; ph.appendChild(img);
     const cap = document.createElement('figcaption'); cap.className = 'cap'; cap.textContent = p.cap;
     f.append(ph, cap); f.style.margin = '0';
