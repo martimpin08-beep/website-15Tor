@@ -120,29 +120,35 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   ];
   const FINAL_TEXT  = "Frohi Wiehnachte, mini Prinzessin. Ich bi fest froh dass du min pups bisch❤️❤️";
   const FINAL_VOICE = "audio/audio6.mp3";   // Sprachaufnahme beim Schlussbild
-  const MUSIC       = "audio/lobby-music.mp3";      // Hintergrundmusik (läuft in Schleife)
-  const MUSIC_VOL   = 0.25;             // Lautstärke Musik (0 bis 1)
-  const MUSIC_DUCK  = 0.07;             // Lautstärke Musik, während du sprichst
+  const MUSIC       = "audio/musik.mp3";      // Hintergrundmusik (läuft in Schleife)
+  const MUSIC_DB    = -5;               // Lautstärke Musik in dB (0 = voll, -5 = etwas leiser)
+  const DUCK_DB     = -15;              // Lautstärke Musik in dB, während du sprichst
   // Fehlende Dateien werden einfach übersprungen.
   // =================================================
 
   // ---- Audio ----
   const music = new Audio(); music.loop = true; music.preload = 'auto';
   const voice = new Audio(); voice.preload = 'auto';
+  const MUSIC_VOL  = Math.pow(10, MUSIC_DB/20);
+  const MUSIC_DUCK = Math.pow(10, DUCK_DB/20);
   let ac = null, gain = null;
   function startAudio(){
-    if (MUSIC){
+    if (!MUSIC) return;
+    if (!music.src){
       music.src = MUSIC;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         ac = new AC();
         gain = ac.createGain(); gain.gain.value = MUSIC_VOL;
         ac.createMediaElementSource(music).connect(gain).connect(ac.destination);
-        if (ac.state === 'suspended') ac.resume();
-      } catch(e){ gain = null; music.volume = MUSIC_VOL; }
-      music.play().catch(() => {});
+      } catch(e){ gain = null; ac = null; try { music.volume = MUSIC_VOL; } catch(_){} }
     }
+    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    if (music.paused) music.play().catch(() => {});
   }
+  // Musik sofort starten; blockiert der Browser das, startet sie bei der ersten Berührung
+  startAudio();
+  ['pointerdown','touchstart','click','keydown'].forEach(ev => addEventListener(ev, startAudio, { passive: true }));
   function duck(v){
     if (gain && ac){ gain.gain.cancelScheduledValues(ac.currentTime); gain.gain.setTargetAtTime(v, ac.currentTime, 0.25); }
     else { try { music.volume = v; } catch(e){} }
