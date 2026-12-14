@@ -122,7 +122,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   const FINAL_VOICE = "audio/ende.m4a";   // Sprachaufnahme beim Schlussbild
   const MUSIC       = "audio/lobby-music.mp3";      // Hintergrundmusik (läuft in Schleife)
   const MUSIC_DB    = -20;               // Lautstärke Musik in dB (0 = voll, -5 = etwas leiser)
-  const DUCK_DB     = -35;              // Lautstärke Musik in dB, während du sprichst
+  const DUCK_DB     = -50;              // Lautstärke Musik in dB, während du sprichst
   // Fehlende Dateien werden einfach übersprungen.
   // =================================================
 
@@ -266,7 +266,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
 
   function updateCount(){
     if (cur < 0 || fanned) return;
-    $('count').textContent = (cur+1) + ' / ' + n + ' · ' + (locked ? 'Los zue ❤️' : (cur < n-1 ? 'Tipp ufs Foto' : 'Tipp nomal'));
+    $('count').textContent = (cur+1) + ' / ' + n + ' · ' + (locked ? 'Zerst lose denn witer😁❤️' : (cur < n-1 ? 'Tipp ufs Foti' : 'Tipp nomal'));
   }
   function show(i){
     cur = i;
