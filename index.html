@@ -98,7 +98,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
       </svg>
       <span class="seal"><svg viewBox="0 0 24 24" fill="#8a1424"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.6 2.9 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.8 0 5.8 4.1 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></span>
     </button>
-    <p class="hint" id="hint">Uf de Brief tippeee</p>
+    <p class="hint" id="hint">Uf de Brief tippiii</p>
     <p class="sound">🔊 Ton a</p>
   </div>
   <div id="pols"></div>
@@ -112,16 +112,16 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   // Bis zu 5 Fotos. Leere Einträge ("") werden übersprungen.
   // src = Foto, cap = Bildunterschrift, voice = Sprachaufnahme zu diesem Schritt
   const PHOTOS = [
-    { src: "foto/foto1.jpg", cap: "Du & ich",             voice: "audio/audio1.mp3" },
-    { src: "foto/foto2.jpg", cap: "Min Lieblingsmoment", voice: "audio/audio2.mp3" },
-    { src: "foto/foto3.jpg", cap: "S schönste Lache hesch du",      voice: "audio/audio3.mp3" },
-    { src: "foto/foto4.jpg", cap: "Du bisch mis dehei", voice: "audio/audio4.mp3" },
-    { src: "foto/foto5.jpg", cap: "Üse zweite Winter zeme",      voice: "audio/audio5.mp3" }
+    { src: "foto/foto1.jpg", cap: "Du & ich",             voice: "audio/start.m4a" },
+    { src: "foto/foto2.jpg", cap: "Min Lieblingsmoment", voice: "audio/lieblingsmoment.m4a" },
+    { src: "foto/foto3.jpg", cap: "S schönste Lache hesch du",      voice: "audio/laecheln.m4a" },
+    { src: "foto/foto4.jpg", cap: "Du bisch mis dehei", voice: "audio/zuhause.m4a" },
+    { src: "foto/foto5.jpg", cap: "Üse zweite Winter zeme",      voice: "audio/winter.m4a" }
   ];
   const FINAL_TEXT  = "Frohi Wiehnachte, mini Prinzessin. Ich bi fest froh dass du min pups bisch❤️❤️";
-  const FINAL_VOICE = "audio/audio6.mp3";   // Sprachaufnahme beim Schlussbild
+  const FINAL_VOICE = "audio/ende.m4a";   // Sprachaufnahme beim Schlussbild
   const MUSIC       = "audio/lobby-music.mp3";      // Hintergrundmusik (läuft in Schleife)
-  const MUSIC_DB    = -35;               // Lautstärke Musik in dB (0 = voll, -5 = etwas leiser)
+  const MUSIC_DB    = -20;               // Lautstärke Musik in dB (0 = voll, -5 = etwas leiser)
   const DUCK_DB     = -35;              // Lautstärke Musik in dB, während du sprichst
   // Fehlende Dateien werden einfach übersprungen.
   // =================================================
@@ -161,15 +161,27 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
     if (gain && ac){ gain.gain.cancelScheduledValues(ac.currentTime); gain.gain.setTargetAtTime(v, ac.currentTime, 0.25); }
     else { try { music.volume = v; } catch(e){} }
   }
+  // Weiter geht's erst, wenn die Sprachaufnahme fertig ist
+  let locked = false, safety = null;
+  function unlock(){
+    locked = false; clearTimeout(safety);
+    duck(MUSIC_VOL);
+    if (typeof updateCount === 'function') updateCount();
+  }
   function playVoice(src){
-    voice.pause();
-    if (!src){ duck(MUSIC_VOL); return; }
+    voice.pause(); clearTimeout(safety);
+    if (!src){ unlock(); return; }
+    locked = true;
     voice.src = src;
     duck(MUSIC_DUCK);
-    voice.play().catch(() => duck(MUSIC_VOL));
+    voice.play().catch(unlock);
+    safety = setTimeout(unlock, 120000); // Notfall: nach 2 Min. sicher freigeben
   }
-  voice.addEventListener('ended', () => duck(MUSIC_VOL));
-  voice.addEventListener('error', () => duck(MUSIC_VOL));
+  voice.addEventListener('loadedmetadata', () => {
+    if (isFinite(voice.duration)){ clearTimeout(safety); safety = setTimeout(unlock, (voice.duration + 2) * 1000); }
+  });
+  voice.addEventListener('ended', unlock);
+  voice.addEventListener('error', unlock);
 
   const $ = id => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -250,16 +262,21 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
     wrap.appendChild(f);
   });
   const pols = [...wrap.children];
-  let cur = -1, busy = false;
+  let cur = -1, busy = false, fanned = false;
 
+  function updateCount(){
+    if (cur < 0 || fanned) return;
+    $('count').textContent = (cur+1) + ' / ' + n + ' · ' + (locked ? 'Los zue ❤️' : (cur < n-1 ? 'Tipp ufs Foto' : 'Tipp nomal'));
+  }
   function show(i){
     cur = i;
     pols[i].classList.add('in');
-    $('count').textContent = (i+1) + ' / ' + n + (i < n-1 ? ' · Tipp aufs Foto' : ' · Tipp nochmals');
+    updateCount();
     $('count').classList.add('on');
   }
 
   function fan(){
+    fanned = true;
     $('count').classList.remove('on');
     playVoice(FINAL_VOICE);
     const vw = innerWidth, vh = innerHeight;
@@ -289,7 +306,7 @@ h1{font-family:Caveat,cursive;font-weight:700;font-size:clamp(36px,9.5vw,52px);l
   }
 
   wrap.addEventListener('click', e => {
-    if (busy || cur < 0 || !e.target.closest('.pol.in')) return;
+    if (busy || locked || cur < 0 || !e.target.closest('.pol.in')) return;
     busy = true;
     if (cur < n-1){
       pols[cur].classList.remove('in'); pols[cur].classList.add('away');
